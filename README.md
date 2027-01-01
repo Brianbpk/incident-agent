@@ -21,11 +21,13 @@ I built this to learn how security analysts work through alerts. All the logs ar
 
 ## Results
 
-| Log | Caught | False alarms |
+| Log | Attacking addresses caught | Normal addresses flagged |
 |---|---|---|
-| `test1`, first version of the rules | 3 of 11 | 3 |
-| `test1`, after fixes | 9 of 11 | 3 |
-| `test2`, not seen while writing the rules | 9 of 10 | 3 |
+| `test1`, first version of the rules | 3 of 9 | 2 |
+| `test1`, after fixes | 8 of 9 | 2 |
+| `test2`, not seen while writing the rules | 8 of 9 | 2 |
+
+Each address is counted once here. `score.py` counts each rule separately, so its numbers are higher when two rules flag the same address.
 
 The first version counted failures per address. In `test1`, five addresses took turns on one account and got in, and the rules missed it. I fixed that by grouping failures by account.
 
