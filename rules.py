@@ -1,4 +1,5 @@
-from asyncio import events
+"""Rules that flag suspicious IP addresses in a list of login events."""
+
 
 def distributed(events):
     """Flag IPs that take turns guessing at one account."""
@@ -17,11 +18,12 @@ def distributed(events):
                 ips = set()
                 for event in group:
                     ips.add(event.ip)
-                if (len(ips)) >= 3:
+                if len(ips) >= 3:
                     for ip in ips:
                         if ip not in suspicious:
                             suspicious.append(ip)
     return suspicious
+
 
 def brute_force(events):
     """Flag an IP with 5 or more failed logins within 5 minutes."""
@@ -35,13 +37,12 @@ def brute_force(events):
                 ips[event.ip] = []
             ips[event.ip].append(event)
 
-
     # Step 2. For each IP, look at every group of 5 failures in a row.
     #         Compare the first and fifth. Are they 300 seconds apart or less?
     for ip, failures in ips.items():
         for i in range(len(failures) - 4):
             seconds = (failures[i + 4].time - failures[i].time).total_seconds()
-    # Step 3. If so, add that IP to suspicious, once.
+            # Step 3. If so, add that IP to suspicious, once.
             if seconds <= 300:
                 if ip not in suspicious:
                     suspicious.append(ip)
@@ -53,10 +54,9 @@ def brute_force(events):
 
 
 def password_spray(events):
-    """Flag an IP that fails on many different accounts. Write this second."""
+    """Flag an IP that fails on many different accounts."""
     suspicious = []
 
-    #Step 1
     ips = {}
     for event in events:
         if event.success == False:
@@ -64,7 +64,6 @@ def password_spray(events):
                 ips[event.ip] = []
             ips[event.ip].append(event)
 
-    #Step 2
     for ip, failures in ips.items():
         users = set()
         for event in failures:
@@ -93,6 +92,3 @@ def break_in(events):
             fails[event.user] = []
 
     return suspicious
-
-
-

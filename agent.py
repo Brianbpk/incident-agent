@@ -16,7 +16,7 @@ from log_reader import read_log
 MODEL = "gemini-helium"
 MAX_STEPS = 8  # stops the agent if it keeps searching forever
 
-# You write this part. It tells the agent what its job is.
+# This tells the agent what its job is.
 INSTRUCTIONS = """
 You investigate suspicious logins on our server. A Python rule flagged an IP
 address, and you need to work out what happened.
