@@ -29,7 +29,20 @@ I built this to learn how security analysts work through alerts. All the logs ar
 
 The first version counted failures per address. In `test1`, five addresses took turns on one account and got in, and the rules missed it. I fixed that by grouping failures by account.
 
-The 3 false alarms in `test2` come from two addresses: one person who forgot a password and one shared computer. I ran the agent on both, plus one real break-in. It got all three right, and every line number it cited matched the log.
+### The agent
+
+The rules flagged 10 addresses in `test2`: 8 attackers and 2 false alarms. I ran the agent once on all 10 with `gemini-3.5-flash-lite`.
+
+| | Right | Notes |
+|---|---|---|
+| Attackers | 8 of 8 | It never called an attack normal |
+| False alarms | 1 of 2 | Cleared a forgotten password, but called a shared computer an attack |
+
+While checking one alert, it also found the slow attacker that the rules had missed.
+
+Claude checked the reports against the log with a script. The times and addresses were right. The mistakes were small: two line ranges included unrelated lines, and one report said 5 normal logins but listed 4.
+
+I first tried a larger model, `gemini-helium`, on three of the alerts. It got all three right, including the shared computer, but it was too slow to finish the rest. On a one-line question it took 31 seconds, and the smaller model took 3.
 
 ## What I learned from a bad test
 
@@ -39,7 +52,8 @@ In `test1`, the agent called a normal user an attacker. Its reason was that his 
 
 - Slow guessing gets through. One attempt every two or three minutes never puts 5 failures inside 5 minutes.
 - The logs are simulated and small, about 200 logins each. Real logs are messier.
-- The agent can be wrong, so a person should check its verdict before acting on it.
+- The agent can be wrong. Acting on its mistake about the shared computer could have locked seven people out of their accounts, so a person should check before anyone acts.
+- The agent was tested on 10 alerts. That's too few to say how often it's right.
 - The free Gemini tier may use what you send to improve Google's products. Don't send it real logs.
 
 ## Run it

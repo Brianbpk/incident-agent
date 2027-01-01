@@ -13,8 +13,10 @@ import rules
 import tools
 from log_reader import read_log
 
-MODEL = "gemini-helium"
+MODEL = "gemini-3.5-flash-lite"
 MAX_STEPS = 8  # stops the agent if it keeps searching forever
+TIME_LIMIT = 120  # seconds to wait for one reply from Gemini
+TRIES = 3  # attempts per address before moving on
 
 # This tells the agent what its job is.
 INSTRUCTIONS = """
@@ -130,13 +132,26 @@ def main():
             flagged.setdefault(ip, []).append(rule)
 
     load_dotenv()
-    client = genai.Client()
+    client = genai.Client(http_options={"timeout": TIME_LIMIT * 1000})
+    unfinished = []
     for ip, rule_names in flagged.items():
         if only and ip not in only:
             continue
         print(f"\nInvestigating {ip} ({', '.join(rule_names)})")
         alert = f"These rules flagged the IP address {ip}: {', '.join(rule_names)}. Investigate it."
-        print(investigate(client, alert))
+
+        for attempt in range(1, TRIES + 1):
+            try:
+                print(investigate(client, alert))
+                break
+            except Exception as error:
+                print(f"  Try {attempt} failed: {type(error).__name__}: {str(error)[:200]}")
+        else:
+            unfinished.append(ip)
+
+    if unfinished:
+        print(f"\nNot finished: {' '.join(unfinished)}")
+
 
 if __name__ == "__main__":
     main()
